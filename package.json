@@ -1,0 +1,19 @@
+{
+  "name": "atm-desktop-app",
+  "version": "1.0.0",
+  "description": "Basic ATM simulator desktop application built with Electron JS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "electron",
+    "atm",
+    "simulator",
+    "desktop-app"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

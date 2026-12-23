@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>ATM Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="atm-shell">
+    <header class="atm-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">A</div>
+        <div>
+          <h1>Apex Bank ATM</h1>
+          <p class="brand-sub">24/7 Self-Service Terminal</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="status-dot"></span>
+        <span>Terminal Online</span>
+        <span id="clock" class="clock"></span>
+      </div>
+    </header>
+
+    <main class="atm-body">
+      <section class="screen-bezel" aria-live="polite">
+        <div class="screen">
+          <!-- Screen 1: Enter ATM Number -->
+          <div id="screen-login" class="view active">
+            <div class="view-header">
+              <h2>Welcome</h2>
+              <p>Please enter your ATM card number to continue.</p>
+            </div>
+
+            <div class="input-group">
+              <label for="atm-number-input">ATM Number (8–16 digits)</label>
+              <input
+                id="atm-number-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="19"
+                placeholder="1234 5678 9012"
+                autocomplete="off"
+              />
+            </div>
+
+            <div id="login-error" class="alert alert-error hidden"></div>
+
+            <div class="demo-cards">
+              <span class="demo-label">Quick demo cards:</span>
+              <button type="button" class="chip" data-card="123456789012">1234 5678 9012 ($1,500)</button>
+              <button type="button" class="chip" data-card="453298765432">4532 9876 5432 ($5,000)</button>
+              <button type="button" class="chip" data-card="601100001111">6011 0000 1111 ($250)</button>
+            </div>
+            <p class="hint">Any other 8–16 digit ATM number starts a demo account with $1,000.00.</p>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-login-enter">Enter</button>
+              <button type="button" class="btn btn-ghost" id="btn-login-exit">Exit App</button>
+            </div>
+          </div>
+
+          <!-- Screen 2: Main Menu -->
+          <div id="screen-menu" class="view">
+            <div class="view-header">
+              <p class="eyebrow">Authenticated • <span id="menu-card-mask"></span></p>
+              <h2>Hello, <span id="menu-holder-name">Customer</span></h2>
+              <p>Select a transaction below.</p>
+            </div>
+
+            <div class="menu-grid">
+              <button type="button" class="menu-tile" id="btn-go-withdraw">
+                <span class="tile-title">Withdraw Amount</span>
+                <span class="tile-sub">Quick cash or custom amount</span>
+              </button>
+              <button type="button" class="menu-tile" id="btn-go-balance">
+                <span class="tile-title">Check Balance</span>
+                <span class="tile-sub">View your available balance</span>
+              </button>
+              <button type="button" class="menu-tile" id="btn-go-history">
+                <span class="tile-title">Transactions</span>
+                <span class="tile-sub">See recent successful transactions</span>
+              </button>
+              <button type="button" class="menu-tile menu-tile-exit" id="btn-menu-exit">
+                <span class="tile-title">Exit</span>
+                <span class="tile-sub">End session and take your card</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Screen 3: Withdraw Amount -->
+          <div id="screen-withdraw" class="view">
+            <div class="view-header">
+              <h2>Withdraw Amount</h2>
+              <p>Available Balance: <strong id="withdraw-available">$0.00</strong></p>
+            </div>
+
+            <div class="quick-grid">
+              <button type="button" class="btn-quick" data-amount="20">$20</button>
+              <button type="button" class="btn-quick" data-amount="50">$50</button>
+              <button type="button" class="btn-quick" data-amount="100">$100</button>
+              <button type="button" class="btn-quick" data-amount="200">$200</button>
+              <button type="button" class="btn-quick" data-amount="500">$500</button>
+              <button type="button" class="btn-quick" data-amount="1000">$1,000</button>
+            </div>
+
+            <div class="input-group">
+              <label for="withdraw-input">Or enter custom amount ($)</label>
+              <input
+                id="withdraw-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="7"
+                placeholder="e.g. 150"
+                autocomplete="off"
+              />
+            </div>
+
+            <div id="withdraw-error" class="alert alert-error hidden"></div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="btn-withdraw-confirm">Withdraw</button>
+              <button type="button" class="btn btn-secondary" id="btn-withdraw-back">Back</button>
+            </div>
+          </div>
+
+          <!-- Screen 4: Check Balance -->
+          <div id="screen-balance" class="view">
+            <div class="view-header">
+              <h2>Account Balance</h2>
+              <p>Card: <span id="balance-card-mask"></span></p>
+            </div>
+
+            <div class="balance-card">
+              <span class="balance-label">Available Balance</span>
+              <div id="balance-amount" class="balance-value">$0.00</div>
+              <span class="balance-note">Updated in real time</span>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="btn-balance-continue">Continue</button>
+              <button type="button" class="btn btn-danger" id="btn-balance-exit">Exit</button>
+            </div>
+          </div>
+
+          <!-- Screen 5: Transaction Success -->
+          <div id="screen-success" class="view">
+            <div class="success-badge" aria-hidden="true">✓</div>
+            <div class="view-header centered">
+              <h2>Transaction Successful</h2>
+              <p id="success-subtitle">Please collect your cash.</p>
+            </div>
+
+            <div class="receipt">
+              <div class="receipt-row">
+                <span>Transaction ID</span>
+                <strong id="receipt-id">-</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Type</span>
+                <strong id="receipt-type">Withdrawal</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Amount</span>
+                <strong id="receipt-amount">$0.00</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Remaining Balance</span>
+                <strong id="receipt-balance">$0.00</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Date &amp; Time</span>
+                <strong id="receipt-time">-</strong>
+              </div>
+            </div>
+
+            <div class="action-row centered-row">
+              <button type="button" class="btn btn-primary" id="btn-success-continue">Continue</button>
+              <button type="button" class="btn btn-danger" id="btn-success-exit">Exit</button>
+            </div>
+          </div>
+
+          <!-- Screen 6: Transaction History -->
+          <div id="screen-history" class="view">
+            <div class="view-header">
+              <h2>Recent Transactions</h2>
+              <p>Successful transactions for <span id="history-card-mask"></span></p>
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="btn-history-continue">Continue</button>
+              <button type="button" class="btn btn-danger" id="btn-history-exit">Exit</button>
+            </div>
+          </div>
+
+          <!-- Screen 7: Exit / Thank You -->
+          <div id="screen-exit" class="view">
+            <div class="exit-icon" aria-hidden="true">💳</div>
+            <div class="view-header centered">
+              <h2>Thank You!</h2>
+              <p>Please take your ATM card. Your session has ended safely.</p>
+            </div>
+
+            <div class="action-row centered-row">
+              <button type="button" class="btn btn-primary" id="btn-restart">Use Another Card</button>
+              <button type="button" class="btn btn-ghost" id="btn-close-app">Close App</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="keypad-panel" aria-label="ATM Keypad">
+        <div class="keypad-title">Keypad</div>
+        <div class="keypad-grid">
+          <button type="button" class="key" data-key="1">1</button>
+          <button type="button" class="key" data-key="2">2</button>
+          <button type="button" class="key" data-key="3">3</button>
+          <button type="button" class="key" data-key="4">4</button>
+          <button type="button" class="key" data-key="5">5</button>
+          <button type="button" class="key" data-key="6">6</button>
+          <button type="button" class="key" data-key="7">7</button>
+          <button type="button" class="key" data-key="8">8</button>
+          <button type="button" class="key" data-key="9">9</button>
+          <button type="button" class="key key-clear" data-key="CLEAR">CLR</button>
+          <button type="button" class="key" data-key="0">0</button>
+          <button type="button" class="key key-back" data-key="BACK">⌫</button>
+        </div>
+        <button type="button" class="key-enter" id="keypad-enter">ENTER</button>
+        <div class="keypad-hint">You can also type with your keyboard.</div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
